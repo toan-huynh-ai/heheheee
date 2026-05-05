@@ -1,0 +1,192 @@
+HUMAN ANNOTATION GUIDELINE:
+Flaw Identification & Prioritization of Major Issues
+
+1. Purpose
+This document explains exactly how to fill the Flaw Identification sheet in the annotation workbook.
+Your task is to compare the flaw list from Reviewer A (Human) with one other reviewer at a time, then fill:
+- Task 1: Create set T
+- Task 2: Validity
+- Task 3: Severity
+- Task 3: Aspect Topic
+
+Important: You do NOT create one Set T for the whole sheet. You create one separate Set T for each pairwise block:
+- Reviewer A + Reviewer B
+- Reviewer A + Reviewer C
+- Reviewer A + Reviewer D
+- Reviewer A + Reviewer E
+- Reviewer A + Reviewer F
+So, Set T is always local to the current pairwise comparison only.
+
+
+2. What You Will See in Excel
+In the Flaw Identification sheet, the columns are:
+Column A: Review ID / reviewer block
+Column B: Extracted reviewer arguments on paper flaws
+Column C: Task 1 - Create set T
+Column D: Task 2 - Validity
+Column E: Task 3 - Severity
+Column F: Task 3 - Aspect Topic
+
+The flaw statements in Column B are already tagged by source ID, for example:
+(A1) = flaw statement 1 from Reviewer A
+(B2) = flaw statement 2 from Reviewer B
+(C1) = flaw statement 1 from Reviewer C
+
+In the workbook:
+Reviewer A is the human review list
+Reviewer B-F are LLM reviewer lists
+
+Important:
+You should read the sheet as a sequence of pairwise comparison blocks.
+Each block is visually separated by a header row like "=== Block 1: Reviewer A vs Reviewer B ===".
+The blocks are:
+- Block 1 = Reviewer A with Reviewer B
+- Block 2 = Reviewer A with Reviewer C
+- Block 3 = Reviewer A with Reviewer D
+- Block 4 = Reviewer A with Reviewer E
+- Block 5 = Reviewer A with Reviewer F
+You are NOT building one global merged flaw bank across all reviewers on the entire sheet.
+
+
+3. What Set T Means
+For each pairwise block, Set T is the set of distinct, non-overlapping flaws formed by combining:
+- the relevant flaws from Reviewer A
+- the relevant flaws from one comparison reviewer only
+
+Example:
+In the Reviewer A + Reviewer B block:
+you may group (A1) with (B2)
+but you should NOT bring in (C1) or (D3) into that same Set T.
+Then in the Reviewer A + Reviewer C block, you start again and create a separate local Set T for A vs C.
+
+Core rule:
+One F-ID = one distinct flaw inside the current pairwise block.
+This means:
+- inside A vs B, F01 is only meaningful for A vs B
+- inside A vs C, you may start again from F01
+- You do not need one global numbering scheme across the whole sheet
+
+Why this step exists:
+Different reviewers often describe the same flaw using different wording.
+Example:
+- Human: "Missing ImageNet baseline"
+- LLM: "Did not evaluate on ImageNet"
+These should be grouped together so that later validity, severity, and topic are assigned consistently.
+
+
+4. Required Notation in Column C
+
+4.1 Singleton flaw
+If a flaw appears only once in the current pairwise block, write:
+    F01: (A1)
+Meaning: in the current block, flaw F01 is supported only by (A1).
+
+4.2 Merged flaw across two rows
+If two rows in the current pairwise block express the same flaw, write the SAME mapping on BOTH rows:
+    row (A1) -> F01: (A1), (B2)
+    row (B2) -> F01: (A1), (B2)
+Meaning: in the current block, (A1) and (B2) are the same distinct flaw.
+
+4.3 Consistency rule
+All rows belonging to the same F-ID MUST have the identical Set T string in Column C.
+Example:
+- Row for (A1): write F01: (A1), (B2)
+- Row for (B2): write F01: (A1), (B2)
+Both rows display the same F01 mapping.
+
+
+5. Step-by-Step Workflow for Annotators
+
+Before doing anything, identify which block you are annotating (look for the "=== Block N ===" separator row).
+Only compare flaws from those two reviewers in that block.
+Do NOT use rows from other reviewer blocks.
+
+Step 1 - Read Column B and create Set T
+Read the flaw rows from the current block only.
+For each row in Column B:
+- Decide whether it matches an existing F-ID in the current block.
+- If yes, assign that same F-ID in Column C.
+- If not, create a new F-ID.
+- If one raw row contains more than one distinct flaw, you may add a note but do NOT insert new rows.
+
+Step 2 - Assign Validity (Column D - use dropdown)
+For each distinct flaw in Set T, check the paper PDF and appendix.
+Assign using the dropdown:
+- TRUE: if the flaw is factually grounded in the paper.
+- FALSE: if the flaw is contradicted by the paper, unsupported, or purely subjective.
+All rows belonging to the same F-ID must receive the same validity label.
+
+Step 3 - Assign Severity and Aspect Topic (Columns E, F - use dropdowns)
+If the flaw is TRUE, assign:
+- a severity label (Column E dropdown)
+- one aspect topic (Column F dropdown)
+
+Severity options:
+- CRITICAL: Fundamental issues that threaten the paper's core scientific claims (e.g., flawed proofs, missing crucial baselines, severe methodological errors).
+- MINOR: Surface-level issues that do not break the science (e.g., typos, missing minor citations, poor figure formatting).
+
+Topic options:
+- NOVELTY & RELATED WORK: Issues concerning missing citations, inadequate literature review, lack of comparison with prior state-of-the-art works, or overstated claims of originality/contribution.
+- METHODOLOGY & THEORETICAL SOUNDNESS: Fundamental flaws in the proposed approach, including mathematical errors, incorrect proofs, flawed algorithms, illogical architectural choices, or unrealistic theoretical assumptions.
+- EXPERIMENTAL DESIGN & EVALUATION: Weaknesses in the empirical validation, such as missing critical baselines, use of inappropriate or insufficient datasets, unfair comparisons, incorrect evaluation metrics, or lack of necessary ablation studies.
+- CLARITY, PRESENTATION & REPRODUCIBILITY: Problems with the manuscript's readability and replicability. This includes poor formatting, unclear figures/tables, grammatical errors, disorganized structure, or missing implementation details (e.g., source code, hyperparameters).
+
+If the flaw is FALSE:
+- Severity = None (select "None" from dropdown)
+- Aspect Topic = leave blank
+All rows belonging to the same F-ID must receive the same severity and topic.
+
+
+6. Worked Example: Reviewer A vs Reviewer C
+
+Now move to the next block: Reviewer A + Reviewer C.
+Column B contains:
+(A6) The scientific contribution is mostly incremental and expected.
+(A7) The benchmark does not sufficiently align with previous work.
+(C1) The proposed method is not novel. The idea of using a VAE and a diffusion model has been proposed before.
+(C2) The authors did not compare against prior VAE+diffusion methods.
+
+Correct Column C entries:
+(A6) -> F01: (A6), (C1)
+(C1) -> F01: (A6), (C1)
+(A7) -> F02: (A7)
+(C2) -> F03: (C2)
+
+Why this is correct:
+- F01 = same novelty / incremental-contribution flaw
+- F02 = benchmark alignment flaw
+- F03 = missing comparison flaw
+Again, this Set T is local to A vs C only.
+
+
+7. How to Fill Columns D, E, F After Set T Is Stable
+
+Once Set T is finished:
+1. Review all rows with the same F-ID together.
+2. Check the paper PDF.
+3. Assign the same labels across all rows in that F-ID group.
+
+Example:
+If both (A1) and (B2) are mapped to F01: (A1), (B2), then both rows should receive the same:
+- Validity
+- Severity
+- Aspect Topic
+Do NOT let two rows with the same F-ID receive different final labels.
+
+
+8. Edge Cases & FAQ
+
+Q1: A flaw is phrased as a question (e.g., "Are the confidence intervals computed through cross-validation?").
+A: Treat it as a flaw if it implies a weakness. In this case, the reviewer is implying the paper does not clarify the method for computing confidence intervals. Mark it as TRUE if the paper indeed lacks this clarification, and assign Topic = EXPERIMENTAL DESIGN & EVALUATION.
+
+Q2: A flaw is very vague (e.g., "The paper could be improved").
+A: If the flaw is too vague to verify against the paper PDF (no specific claim to check), mark it as FALSE. Vague statements without concrete grounding are considered unsupported.
+
+Q3: A flaw reports a code bug or runtime error (e.g., "AttributeError: 'Namespace' object has no attribute 'device'").
+A: If the code is provided by the authors and the bug is reproducible or clearly evident, mark as TRUE. Topic = CLARITY, PRESENTATION & REPRODUCIBILITY (since it concerns implementation details and reproducibility).
+
+Q4: A flaw contains multiple distinct issues in one row.
+A: Assign the F-ID based on the PRIMARY or MOST SIGNIFICANT issue in that row. Do NOT insert new rows. If both issues are equally important, pick the one that is more clearly verifiable against the paper.
+
+Q5: Two flaws from different reviewers seem related but not identical (e.g., A says "missing ablation" and B says "insufficient experiments").
+A: Use your judgment. If they point to the same underlying weakness (e.g., both about insufficient experimental validation), merge them under one F-ID. If they address clearly different aspects (e.g., A is about ablation, B is about dataset size), keep them as separate F-IDs.
